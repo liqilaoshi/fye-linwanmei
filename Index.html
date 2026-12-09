@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大耳狗云朵华语闯关乐园</title>
+  <style>
+    :root {
+      --sky-bg: #eef8ff;
+      --cloud-white: #ffffff;
+      --baby-blue: #9ed8fc;
+      --deep-blue: #3b6ea5;
+      --cream-yellow: #fff5d6;
+      --pink-blush: #ffd6e7;
+      --ink: #2c3e50;
+      --muted: #6c8094;
+      --success: #2e9e6b;
+      --radius: 22px;
+      --shadow: 0 10px 28px rgba(85, 145, 205, 0.14);
+    }
+
+    * { box-sizing: border-box; font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #dff2fe 0%, #f7fcff 55%, #fff8e7 100%);
+      color: var(--ink);
+      padding: 20px 14px 48px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .cloud-card {
+      background: var(--cloud-white);
+      border: 2px solid #e3f2fd;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, #ffffff 0%, #eaf6ff 100%);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ears-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--baby-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 4px 12px rgba(158, 216, 252, 0.45);
+    }
+
+    h1, h2, h3 { margin: 0; color: var(--deep-blue); }
+    h1 { font-size: 1.35rem; }
+    .sub { font-size: 0.9rem; color: var(--muted); margin-top: 3px; }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #7ec8f8 0%, #56aee8 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 14px rgba(86, 174, 232, 0.35);
+    }
+    .btn-pink {
+      background: linear-gradient(135deg, #ffc2dc 0%, #ff9ec7 100%);
+      color: #5c2840;
+    }
+    .btn-cream {
+      background: var(--cream-yellow);
+      color: #6b5317;
+      border: 1px solid #f2dfa2;
+    }
+    .btn-ghost {
+      background: #f2f9ff;
+      color: var(--deep-blue);
+      border: 1px solid #cfe7fa;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1.5px solid #d4ecfc;
+      background: #ffffff;
+      color: var(--deep-blue);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--baby-blue);
+      color: #163a5f;
+      border-color: #79c4f5;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: #f7fcff;
+      border: 1.5px solid #e1f1fc;
+      border-radius: 16px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .stat-val { font-size: 1.35rem; font-weight: 700; color: var(--deep-blue); }
+    .stat-lbl { font-size: 0.82rem; color: var(--muted); }
+
+    /* 云朵岛屿地图 */
+    .island-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+    .island-card {
+      border-radius: 20px;
+      padding: 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #f3faff 100%);
+      border: 2px solid #d8effe;
+      position: relative;
+    }
+    .island-card.locked {
+      opacity: 0.6;
+      background: #f5f7f9;
+      border-color: #e2e8f0;
+    }
+    .mode-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* 答题区 */
+    .q-badge {
+      display: inline-block;
+      background: var(--cream-yellow);
+      color: #755b16;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .zh-display {
+      font-size: 1.7rem;
+      font-weight: 700;
+      line-height: 1.55;
+      margin: 10px 0 8px;
+      color: #1e354d;
+    }
+    .pinyin-display {
+      font-size: 1.08rem;
+      color: var(--deep-blue);
+      margin-bottom: 12px;
+      min-height: 26px;
+    }
+    .opt-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .opt-btn {
+      text-align: left;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1.5px solid #cde7fa;
+      background: #ffffff;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .opt-btn:hover { background: #f2faff; border-color: #7cc5f5; }
+    .opt-btn.correct { background: #e6f8ef; border-color: #2e9e6b; color: #175c3c; font-weight: 600; }
+    .opt-btn.wrong { background: #ffeef2; border-color: #e06c88; color: #7d1d35; }
+
+    /* 盲盒与贴纸册 */
+    .gacha-stage {
+      text-align: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #fffdf5 0%, #eef8ff 100%);
+      border-radius: 20px;
+      border: 2px dashed #b8dff9;
+      margin-bottom: 18px;
+    }
+    .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    .sticker-tile {
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+      border: 1.5px solid #e1effa;
+      background: #ffffff;
+    }
+    .sticker-tile.unowned {
+      opacity: 0.42;
+      background: #f4f7fa;
+      filter: grayscale(75%);
+    }
+    .sticker-emoji { font-size: 2rem; margin-bottom: 6px; }
+    .sticker-name { font-weight: 700; font-size: 0.92rem; }
+    .sticker-rarity { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+    /* 老师后台 */
+    input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #cfe6f7;
+      font-size: 0.95rem;
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+    .teacher-stu-card {
+      border: 1.5px solid #dceefb;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #fafdff;
+    }
+    .hidden { display: none; }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #22384e;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- 顶部标题栏 -->
+  <div class="cloud-card header-bar">
+    <div class="brand-title">
+      <div class="ears-badge">☁️</div>
+      <div>
+        <h1>大耳狗云朵华语闯关乐园</h1>
+        <div class="sub">认读起步 → 句段理解 → 衔接《欢乐伙伴》4上</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-ghost" onclick="switchPortal('student')">🎒 学生入口</button>
+      <button class="btn btn-cream" onclick="switchPortal('teacher')">👩‍🏫 老师后台</button>
+    </div>
+  </div>
+
+  <!-- ================= 学生入口 ================= -->
+  <div id="studentPortal">
+
+    <!-- 登录区 -->
+    <div id="studentLoginBox" class="cloud-card">
+      <h2>🌤️ 欢迎来到云朵小岛</h2>
+      <p class="sub">输入学生编号与名字，就能记录闯关、抽大耳狗盲盒、收集贴纸啦！</p>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-top:12px;">
+        <div>
+          <label>学生编号（例如 S01）</label>
+          <input id="loginStudentId" type="text" placeholder="S01" value="S01" />
+        </div>
+        <div>
+          <label>学生名字</label>
+          <input id="loginStudentName" type="text" placeholder="例如：小云" />
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="handleStudentLogin()">开始云朵冒险</button>
+    </div>
+
+    <!-- 学生主界面 -->
+    <div id="studentMainBox" class="hidden">
+
+      <div class="cloud-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2>☁️ 你好，<span id="stuNameLabel"></span>！</h2>
+            <div class="sub">编号：<span id="stuIdLabel"></span> · 最近登录：<span id="stuLastActive"></span></div>
+          </div>
+          <button class="btn btn-ghost" onclick="logoutStudent()">切换账号</button>
+        </div>
+
+        <div class="stats-row" style="margin-top:14px;">
+          <div class="stat-box">
+            <div class="stat-val" id="statStage">第 1 岛</div>
+            <div class="stat-lbl">当前解锁岛屿</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statStars">0</div>
+            <div class="stat-lbl">累计星星 ⭐</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statBoxes">0</div>
+            <div class="stat-lbl">可抽盲盒 🎁</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statStickers">0 / 12</div>
+            <div class="stat-lbl">已收集贴纸 🩵</div>
+          </div>
+        </div>
+
+        <div id="teacherNoteBanner" class="hidden" style="background:#fff7e0; border:1px solid #f4df9e; border-radius:14px; padding:10px 14px; font-size:0.92rem;">
+          💌 <b>老师悄悄话：</b><span id="teacherNoteText"></span>
+        </div>
+      </div>
+
+      <!-- 功能切换 -->
+      <div class="tabs">
+        <button class="tab-btn active" id="tabMap" onclick="switchStudentTab('map')">🗺️ 云朵主地图</button>
+        <button class="tab-btn" id="tabQuiz" onclick="switchStudentTab('quiz')">🎮 闯关作答区</button>
+        <button class="tab-btn" id="tabSticker" onclick="switchStudentTab('sticker')">🎁 盲盒与贴纸册</button>
+      </div>
+
+      <!-- 1. 云朵主地图 -->
+      <div id="viewMap" class="cloud-card">
+        <h3>云朵五座岛屿（先练认读拼读，再练看懂中文选英文）</h3>
+        <p class="sub">每关答对 60% 以上即可通关并获得 1 个盲盒券！</p>
+        <div id="islandGrid" class="island-grid" style="margin-top:14px;"></div>
+      </div>
+
+      <!-- 2. 闯关作答区 -->
+      <div id="viewQuiz" class="cloud-card hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <div>
+            <h3 id="quizStageTitle">请选择一个关卡开始</h3>
+            <div class="sub" id="quizProgressText"></div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-ghost" id="btnTogglePinyin" onclick="togglePinyin()">拼音：显示</button>
+            <button class="btn btn-cream" onclick="speakCurrentZh()">🔊 听读音</button>
+          </div>
+        </div>
+        <div id="questionArea">
+          <p class="sub">请先在“云朵主地图”选择“认读关”或“理解关”。</p>
+        </div>
+      </div>
+
+      <!-- 3. 盲盒与贴纸册 -->
+      <div id="viewSticker" class="cloud-card hidden">
+        <div class="gacha-stage">
+          <h3>🎁 云朵盲盒机</h3>
+          <p class="sub">剩余盲盒券：<b id="gachaBoxCount">0</b> 张</p>
+          <button class="btn btn-pink" id="btnDrawBox" onclick="handleDrawBox()">✨ 打开云朵盲盒 ✨</button>
+          <div id="gachaResult" style="margin-top:16px;"></div>
+        </div>
+
+        <h3>📘 纯萌系贴纸图鉴册</h3>
+        <div id="stickerGrid" class="sticker-grid" style="margin-top:12px;"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= 老师后台 ================= -->
+  <div id="teacherPortal" class="hidden">
+    <div class="cloud-card">
+      <h2>👩‍🏫 老师学习进度后台</h2>
+      <p class="sub">输入老师 PIN 码查看学生闯关记录、最近练习时间、贴纸收集情况，并调整解锁关卡或盲盒。</p>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; max-width:420px;">
+        <input id="teacherPinInput" type="password" placeholder="输入老师密码（默认 1234）" style="margin:0; flex:1;" />
+        <button class="btn btn-primary" onclick="loadTeacherData()">进入后台</button>
+      </div>
+    </div>
+
+    <div id="teacherDashboardContent" class="hidden">
+      <div id="teacherStudentsList"></div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+  let appState = {
+    student: null,
+    showPinyin: true,
+    currentQuiz: null // { stage, mode, questions, index, score, answered }
+  };
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+  }
+
+  function switchPortal(portal) {
+    document.getElementById('studentPortal').classList.toggle('hidden', portal !== 'student');
+    document.getElementById('teacherPortal').classList.toggle('hidden', portal !== 'teacher');
+  }
+
+  function switchStudentTab(tab) {
+    ['map', 'quiz', 'sticker'].forEach(t => {
+      document.getElementById('view' + capitalize(t)).classList.toggle('hidden', t !== tab);
+      document.getElementById('tab' + capitalize(t)).classList.toggle('active', t === tab);
+    });
+  }
+
+  function capitalize(s) {
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  function handleStudentLogin() {
+    const sid = document.getElementById('loginStudentId').value.trim();
+    const name = document.getElementById('loginStudentName').value.trim();
+    if (!sid) {
+      showToast('请先输入学生编号');
+      return;
+    }
+    showToast('正在连接云朵小岛...');
+    google.script.run
+      .withSuccessHandler(res => {
+        if (!res.ok) {
+          showToast(res.message || '登录失败');
+          return;
+        }
+        appState.student = res.student;
+        renderStudentDashboard();
+        document.getElementById('studentLoginBox').classList.add('hidden');
+        document.getElementById('studentMainBox').classList.remove('hidden');
+        showToast('欢迎回来，' + res.student.info.name + '！');
+      })
+      .withFailureHandler(err => showToast('出错了：' + err.message))
+      .studentLogin(sid, name);
+  }
+
+  function logoutStudent() {
+    appState.student = null;
+    appState.currentQuiz = null;
+    document.getElementById('studentMainBox').classList.add('hidden');
+    document.getElementById('studentLoginBox').classList.remove('hidden');
+  }
+
+  function renderStudentDashboard() {
+    const st = appState.student;
+    if (!st || !st.info) return;
+    const uniqueOwned = Array.from(new Set(st.ownedStickers));
+
+    document.getElementById('stuNameLabel').textContent = st.info.name;
+    document.getElementById('stuIdLabel').textContent = st.info.student_id;
+    document.getElementById('stuLastActive').textContent = st.info.last_active || '刚刚';
+    document.getElementById('statStage').textContent = '第 ' + st.info.unlocked_stage + ' 岛';
+    document.getElementById('statStars').textContent = st.info.stars;
+    document.getElementById('statBoxes').textContent = st.info.blind_boxes;
+    document.getElementById('statStickers').textContent = uniqueOwned.length + ' / ' + st.stickerCatalog.length;
+    document.getElementById('gachaBoxCount').textContent = st.info.blind_boxes;
+    document.getElementById('btnDrawBox').disabled = st.info.blind_boxes <= 0;
+
+    if (st.teacherNote) {
+      document.getElementById('teacherNoteBanner').classList.remove('hidden');
+      document.getElementById('teacherNoteText').textContent = st.teacherNote;
+    } else {
+      document.getElementById('teacherNoteBanner').classList.add('hidden');
+    }
+
+    renderIslandMap();
+    renderStickerAlbum();
+  }
+
+  function renderIslandMap() {
+    const st = appState.student;
+    const grid = document.getElementById('islandGrid');
+    grid.innerHTML = '';
+
+    for (let s = 1; s <= 5; s++) {
+      const stageData = st.questionBank[s];
+      const unlocked = s <= st.info.unlocked_stage;
+      const card = document.createElement('div');
+      card.className = 'island-card' + (unlocked ? '' : ' locked');
+
+      card.innerHTML = `
+        <div style="font-weight:700; color:var(--deep-blue);">${stageData.title}</div>
+        <div class="sub">${unlocked ? '已解锁 · 可开始练习' : '尚未解锁（先通过前一关）'}</div>
+        <div class="mode-actions">
+          <button class="btn btn-primary" ${unlocked ? '' : 'disabled'} onclick="startQuiz(${s}, 'read')">
+            🗣️ 认读闯关（${stageData.read.length}题）
+          </button>
+          <button class="btn btn-cream" ${unlocked ? '' : 'disabled'} onclick="startQuiz(${s}, 'understand')">
+            🇬🇧 英译理解（${stageData.understand.length}题）
+          </button>
+        </div>
+      `;
+      grid.appendChild(card);
+    }
+  }
+
+  function startQuiz(stage, mode) {
+    const stageData = appState.student.questionBank[stage];
+    const list = mode === 'read' ? stageData.read : stageData.understand;
+    appState.currentQuiz = {
+      stage: stage,
+      mode: mode,
+      title: stageData.title + (mode === 'read' ? ' · 认读关' : ' · 理解关'),
+      questions: list,
+      index: 0,
+      score: 0,
+      answered: false
+    };
+    switchStudentTab('quiz');
+    renderQuestion();
+  }
+
+  function togglePinyin() {
+    appState.showPinyin = !appState.showPinyin;
+    document.getElementById('btnTogglePinyin').textContent = '拼音：' + (appState.showPinyin ? '显示' : '隐藏');
+    if (appState.currentQuiz) renderQuestion();
+  }
+
+  function speakCurrentZh() {
+    const qz = appState.currentQuiz;
+    if (!qz) return;
+    const item = qz.questions[qz.index];
+    if (!item || !('speechSynthesis' in window)) {
+      showToast('当前浏览器不支持语音朗读，请老师带读');
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(item.zh);
+    utter.lang = 'zh-CN';
+    utter.rate = 0.85;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function renderQuestion() {
+    const qz = appState.currentQuiz;
+    if (!qz) return;
+    const item = qz.questions[qz.index];
+    qz.answered = false;
+
+    document.getElementById('quizStageTitle').textContent = qz.title;
+    document.getElementById('quizProgressText').textContent =
+      `第 ${qz.index + 1} / ${qz.questions.length} 题 · 目前得分：${qz.score}`;
+
+    const area = document.getElementById('questionArea');
+    const pinyinHtml = appState.showPinyin
+      ? `<div class="pinyin-display">${escapeHtml(item.pinyin || '')}</div>`
+      : `<div class="pinyin-display" style="color:var(--muted);">（拼音已隐藏，试着直接认读汉字吧）</div>`;
+
+    if (qz.mode === 'read') {
+      area.innerHTML = `
+        <span class="q-badge">${escapeHtml(item.type)}</span>
+        <div class="zh-display">${escapeHtml(item.zh)}</div>
+        ${pinyinHtml}
+        <p class="sub">💡 ${escapeHtml(item.hint || '先听读音，再大声拼读出来')}</p>
+        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="markReadItem(true)">✅ 我读出来了（+1分）</button>
+          <button class="btn btn-ghost" onclick="markReadItem(false)">🌱 再练一次先跳过</button>
+        </div>
+        <div id="feedbackBox" style="margin-top:12px;"></div>
+      `;
+    } else {
+      const optsHtml = item.options.map((opt, idx) => `
+        <button class="opt-btn" id="opt_${idx}" onclick="selectUnderstandOption(${idx})">
+          ${String.fromCharCode(65 + idx)}. ${escapeHtml(opt)}
+        </button>
+      `).join('');
+
+      area.innerHTML = `
+        <span class="q-badge">${escapeHtml(item.type)} · 选出最合适的英文意思</span>
+        <div class="zh-display">${escapeHtml(item.zh)}</div>
+        ${pinyinHtml}
+        <div class="opt-list">${optsHtml}</div>
+        <div id="feedbackBox" style="margin-top:14px;"></div>
+      `;
+    }
+  }
+
+  function markReadItem(gotIt) {
+    const qz = appState.currentQuiz;
+    if (qz.answered) return;
+    qz.answered = true;
+    if (gotIt) qz.score += 1;
+    document.getElementById('feedbackBox').innerHTML = gotIt
+      ? `<span style="color:var(--success); font-weight:600;">太棒了！认读完成 +1 分</span>`
+      : `<span style="color:var(--deep-blue);">没关系，这题记下来，下一次再挑战！</span>`;
+    appendNextButton();
+  }
+
+  function selectUnderstandOption(chosenIdx) {
+    const qz = appState.currentQuiz;
+    if (qz.answered) return;
+    qz.answered = true;
+    const item = qz.questions[qz.index];
+    const isCorrect = chosenIdx === item.answer;
+    if (isCorrect) qz.score += 1;
+
+    item.options.forEach((_, idx) => {
+      const btn = document.getElementById('opt_' + idx);
+      btn.disabled = true;
+      if (idx === item.answer) btn.classList.add('correct');
+      else if (idx === chosenIdx && !isCorrect) btn.classList.add('wrong');
+    });
+
+    document.getElementById('feedbackBox').innerHTML = isCorrect
+      ? `<span style="color:var(--success); font-weight:600;">🎉 选对了！意思完全吻合！</span>`
+      : `<span style="color:#b8294c; font-weight:600;">差一点点～ 正确英文意思是：${escapeHtml(item.options[item.answer])}</span>`;
+    appendNextButton();
+  }
+
+  function appendNextButton() {
+    const qz = appState.currentQuiz;
+    const isLast = qz.index >= qz.questions.length - 1;
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-primary';
+    btn.style.marginTop = '12px';
+    btn.style.marginLeft = '8px';
+    btn.textContent = isLast ? '🏁 完成本关并结算' : '下一题 ➡️';
+    btn.onclick = () => {
+      if (!isLast) {
+        qz.index += 1;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    };
+    document.getElementById('feedbackBox').appendChild(btn);
+  }
+
+  function finishQuiz() {
+    const qz = appState.currentQuiz;
+    showToast('正在保存闯关成绩...');
+    google.script.run
+      .withSuccessHandler(res => {
+        appState.student = res.student;
+        renderStudentDashboard();
+        const pct = Math.round((qz.score / qz.questions.length) * 100);
+        document.getElementById('questionArea').innerHTML = `
+          <div style="text-align:center; padding:16px;">
+            <h3>${res.passed ? '🎊 闯关成功！' : '☁️ 闯关完成，继续加油！'}</h3>
+            <p class="sub">本关得分：<b>${qz.score} / ${qz.questions.length}</b>（正确率 ${pct}%）</p>
+            <p>获得星星：<b>+${res.earnedStars} ⭐</b> ${res.earnedBox ? '· 额外获得 <b>1 个云朵盲盒券 🎁</b>！' : ''}</p>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px;">
+              <button class="btn btn-primary" onclick="switchStudentTab('map')">回云朵主地图</button>
+              ${res.earnedBox ? `<button class="btn btn-pink" onclick="switchStudentTab('sticker')">去抽盲盒 🎁</button>` : ''}
+            </div>
+          </div>
+        `;
+      })
+      .withFailureHandler(err => showToast('保存失败：' + err.message))
+      .submitLevelResult({
+        studentId: appState.student.info.student_id,
+        stage: qz.stage,
+        mode: qz.mode,
+        score: qz.score,
+        total: qz.questions.length
+      });
+  }
+
+  function handleDrawBox() {
+    const sid = appState.student.info.student_id;
+    document.getElementById('btnDrawBox').disabled = true;
+    google.script.run
+      .withSuccessHandler(res => {
+        if (!res.ok) {
+          showToast(res.message);
+          renderStudentDashboard();
+          return;
+        }
+        appState.student = res.student;
+        renderStudentDashboard();
+        document.getElementById('gachaResult').innerHTML = `
+          <div style="display:inline-block; background:#fff; border:2px solid #9ed8fc; border-radius:18px; padding:14px 22px;">
+            <div style="font-size:2.4rem;">${res.sticker.emoji}</div>
+            <div style="font-weight:700; font-size:1.05rem; margin-top:4px;">抽中：${escapeHtml(res.sticker.name)}</div>
+            <div class="sub">${escapeHtml(res.sticker.rarity)} · 已贴入贴纸册</div>
+          </div>
+        `;
+      })
+      .withFailureHandler(err => {
+        showToast('抽盲盒出错：' + err.message);
+        renderStudentDashboard();
+      })
+      .drawBlindBox(sid);
+  }
+
+  function renderStickerAlbum() {
+    const st = appState.student;
+    const ownedSet = new Set(st.ownedStickers);
+    const grid = document.getElementById('stickerGrid');
+    grid.innerHTML = '';
+
+    st.stickerCatalog.forEach(item => {
+      const owned = ownedSet.has(item.id);
+      const div = document.createElement('div');
+      div.className = 'sticker-tile' + (owned ? '' : ' unowned');
+      div.innerHTML = `
+        <div class="sticker-emoji">${owned ? item.emoji : '☁️'}</div>
+        <div class="sticker-name">${owned ? escapeHtml(item.name) : '未收集贴纸'}</div>
+        <div class="sticker-rarity">${escapeHtml(item.rarity)}</div>
+      `;
+      grid.appendChild(div);
+    });
+  }
+
+  /* ================= 老师后台逻辑 ================= */
+  function loadTeacherData() {
+    const pin = document.getElementById('teacherPinInput').value;
+    showToast('正在读取学生进度...');
+    google.script.run
+      .withSuccessHandler(res => {
+        if (!res.ok) {
+          showToast(res.message || '验证失败');
+          return;
+        }
+        renderTeacherDashboard(res.students);
+        document.getElementById('teacherDashboardContent').classList.remove('hidden');
+      })
+      .withFailureHandler(err => showToast('读取失败：' + err.message))
+      .getTeacherDashboard(pin);
+  }
+
+  function renderTeacherDashboard(students) {
+    const box = document.getElementById('teacherStudentsList');
+    if (!students.length) {
+      box.innerHTML = '<div class="cloud-card"><p class="sub">目前还没有学生记录。</p></div>';
+      return;
+    }
+
+    box.innerHTML = students.map(s => {
+      const recentHtml = s.recent_records.length
+        ? s.recent_records.map(r =>
+            `<li>${escapeHtml(r.timestamp)} · 第${r.stage}岛（${r.mode === 'read' ? '认读' : '理解'}）· 得分 ${r.score}/${r.total}（${r.accuracy}）</li>`
+          ).join('')
+        : '<li>暂无闯关记录</li>';
+
+      return `
+        <div class="cloud-card teacher-stu-card">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div>
+              <h3>${escapeHtml(s.name)}（${escapeHtml(s.student_id)}）</h3>
+              <div class="sub">最近活跃：${escapeHtml(s.last_active || '-')} · 累计星星：${s.stars} · 贴纸数：${s.sticker_count} · 闯关次数：${s.attempts}</div>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:10px; margin-top:12px;">
+            <div>
+              <label>解锁岛屿（1-5）</label>
+              <input id="t_stage_${s.student_id}" type="number" min="1" max="5" value="${s.unlocked_stage}" />
+            </div>
+            <div>
+              <label>盲盒券数量</label>
+              <input id="t_boxes_${s.student_id}" type="number" min="0" value="${s.blind_boxes}" />
+            </div>
+          </div>
+
+          <div>
+            <label>给学生的鼓励评语</label>
+            <input id="t_note_${s.student_id}" type="text" value="${escapeHtml(s.note)}" placeholder="例如：今天认读很棒，继续加油！" />
+          </div>
+
+          <button class="btn btn-primary" onclick="saveTeacherEdit('${s.student_id}')">💾 保存调整</button>
+
+          <div style="margin-top:12px;">
+            <b>最近 5 次闯关记录：</b>
+            <ul style="margin:6px 0 0; padding-left:20px; font-size:0.9rem; color:var(--muted);">${recentHtml}</ul>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function saveTeacherEdit(sid) {
+    const pin = document.getElementById('teacherPinInput').value;
+    const stage = document.getElementById('t_stage_' + sid).value;
+    const boxes = document.getElementById('t_boxes_' + sid).value;
+    const note = document.getElementById('t_note_' + sid).value;
+
+    google.script.run
+      .withSuccessHandler(res => {
+        if (!res.ok) {
+          showToast(res.message);
+          return;
+        }
+        renderTeacherDashboard(res.students);
+        showToast('已更新 ' + sid + ' 的进度与评语');
+      })
+      .withFailureHandler(err => showToast('更新失败：' + err.message))
+      .teacherUpdateStudent(pin, sid, stage, boxes, note);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&')
+      .replace(/</g, '<')
+      .replace(/>/g, '>')
+      .replace(/"/g, '"');
+  }
+</script>
+</body>
+</html>
